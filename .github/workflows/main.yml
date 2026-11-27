@@ -1,0 +1,48 @@
+name: Build TDLib Android
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git curl zip unzip cmake ninja-build build-essential clang gperf php-cli perl openjdk-17-jdk
+
+      - name: Checkout TDLib
+        uses: actions/checkout@v4
+        with:
+          repository: tdlib/td
+          path: tdlib-src
+
+      - name: Check environment
+        working-directory: tdlib-src/example/android
+        run: bash check-environment.sh
+
+      - name: Fetch Android SDK
+        working-directory: tdlib-src/example/android
+        run: bash fetch-sdk.sh
+
+      - name: Build OpenSSL
+        working-directory: tdlib-src/example/android
+        run: bash build-openssl.sh
+
+      - name: Build TDLib
+        working-directory: tdlib-src/example/android
+        run: bash build-tdlib.sh
+
+      - name: Upload TDLib
+        uses: actions/upload-artifact@v4
+        with:
+          name: TDLib-Android-Library
+          path: tdlib-src/example/android/tdlib/tdlib.zip
+          if-no-files-found: error
+          retention-days: 7
